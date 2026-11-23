@@ -2,22 +2,33 @@
 version: '3.1'
 
 services:
+  # Мастер (издатель / источник данных). Схема из лабораторной работы №1 (init.sql),
+  # данные загружаются скриптом load_data.py.
   db-master:
     image: postgres:17
     restart: always
     ports:
       - "5432:5432"
+    # wal_level=logical нужен для логической репликации (publication/subscription).
+    # max_wal_senders и max_replication_slots по умолчанию равны 10, этого достаточно.
+    command: ["postgres", "-c", "wal_level=logical"]
     volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
       - ./data-master:/var/lib/postgresql/data
     environment:
       POSTGRES_PASSWORD: my_super_secret
       POSTGRES_USER: ships
+
+  # Реплика (получатель). В ней создаются только реплицируемые таблицы (init_slave.sql).
+  # Из контейнера мастера реплика доступна по имени db-slave, мастер из реплики -- по имени db-master
+  # (оба контейнера находятся в одной сети docker compose, порт внутри сети 5432).
   db-slave:
     image: postgres:17
     restart: always
     ports:
       - "5433:5432"
     volumes:
+      - ./init_slave.sql:/docker-entrypoint-initdb.d/init.sql
       - ./data-slave:/var/lib/postgresql/data
     environment:
       POSTGRES_PASSWORD: my_super_secret
