@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""
-Загрузка данных лабораторной №3 в БД из первой лабораторной (схема lab_3/init.sql).
 
-Источники (лежат в lab_2/module_2):
-    sea_zones.json  - границы акваторий (GeoJSON)
-    port_data.csv   - заходы судов в порты (рейсы, компании-супервайзеры)
-    ship_data.csv   - позиции судов (AIS)
-
-Примеры запуска:
-    python load_data.py
-    python load_data.py --reset                    # очистить таблицы и загрузить заново
-    python load_data.py --host localhost --port 5432 --user ships --password my_super_secret
-    python load_data.py --dry-run                  # выполнить всё, но откатить изменения
-"""
 from __future__ import annotations
 
 import argparse
@@ -31,7 +18,7 @@ from psycopg2.extras import execute_values
 
 log = logging.getLogger("load_data")
 
-DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "lab_2" / "module_2"
+DEFAULT_DATA_DIR = Path(__file__).resolve().parent
 
 ISO = {
     "643": ("RU", "RUS"), "616": ("PL", "POL"), "578": ("NO", "NOR"), "752": ("SE", "SWE"),
