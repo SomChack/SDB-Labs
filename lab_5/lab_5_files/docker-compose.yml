@@ -1,0 +1,18 @@
+# postgres/my_super_secret, пользователь ships, БД ships
+version: '3.1'
+
+services:
+  db:
+    build: .
+    command: -c config_file=/etc/postgresql.conf
+    restart: always
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data:/var/lib/postgresql/data
+      - ./postgres.conf:/etc/postgresql.conf
+      # схема из лабораторной работы №3/№4 создаётся при первом запуске контейнера
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    environment:
+      POSTGRES_PASSWORD: my_super_secret
+      POSTGRES_USER: ships
